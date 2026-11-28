@@ -1,13 +1,42 @@
-pipeline {                                    // 1  // Defines the start of the Jenkins pipeline block
-    agent any                                 // Specifies the pipeline can run on any available agent
-    environment {                             // 2  // Defines environment variables for the pipeline
-        PATH = "/opt/maven/bin:$PATH"         // Adds Maven's path to the system's PATH variable
-    }                                         // 2  // Ends the environment block
-    stages {                                  // 3  // Defines the stages block where multiple stages are declared
-        stage('my-build') {                      // 6  // Creates a stage named 'build'
-            steps {                           // 7  // Defines the steps that will be executed in this stage
-                sh 'mvn clean package'
-            }                                 // 7  // Ends the steps block for 'build' stage
-        }                                     // 6  // Ends the 'build' stage
-    }                                         // 3  // Ends the stages block
-}                                             // 1  // Ends the pipeline block
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/gosavi5560/sparkjava-war.git'
+            }
+        }
+
+        stage('Verify Java and Maven') {
+            steps {
+                sh '''
+                    export JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64
+                    export PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH
+
+                    java -version
+                    mvn -version
+                '''
+            }
+        }
+
+        stage('Maven Build') {
+            steps {
+                sh '''
+                    export JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64
+                    export PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH
+
+                    mvn -B clean package
+                '''
+            }
+        }
+
+        stage('Archive Artifact') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.war',
+                    allowEmptyArchive: false
+            }
+        }
+    }
