@@ -1,4 +1,4 @@
-pipeline {                                    // 1  // Defines the start of the Jenkins pipeline block
+pipeline {                                    // 1  // DefinesS the start of the Jenkins pipeline block
     agent any                                 // Specifies the pipeline can run on any available agent
     environment {                             // 2  // Defines environment variables for the pipeline
         PATH = "/opt/maven/bin:$PATH"         // Adds Maven's path to the system's PATH variable
